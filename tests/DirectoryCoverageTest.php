@@ -12,6 +12,14 @@ final class DirectoryCoverageTest extends FileSystemTestCase
 {
     public function testOpenThrowsWhenOpendirFails(): void
     {
+        if (DIRECTORY_SEPARATOR === '\\') {
+            $this->markTestSkipped('POSIX permissions test is not supported on Windows.');
+        }
+
+        if (function_exists('posix_geteuid') && posix_geteuid() === 0) {
+            $this->markTestSkipped('Cannot test permission failures as root.');
+        }
+
         $dir = $this->testFilePath . '/no-read-dir';
         mkdir($dir);
         chmod($dir, 0000);
@@ -27,6 +35,10 @@ final class DirectoryCoverageTest extends FileSystemTestCase
 
     public function testEnsureHandlesChmodFailure(): void
     {
+        if (DIRECTORY_SEPARATOR !== '/' || PHP_OS_FAMILY !== 'Darwin') {
+            $this->markTestSkipped('chflags uchg is supported on macOS only.');
+        }
+
         $dir = $this->testFilePath . '/uchg-dir';
         mkdir($dir);
         exec('chflags uchg ' . escapeshellarg($dir));
@@ -50,6 +62,7 @@ final class DirectoryCoverageTest extends FileSystemTestCase
 
         $ref = new \ReflectionClass(Directory::class);
         $method = $ref->getMethod('removeLinkOrEmpty');
+        $method->setAccessible(true);
 
         $this->expectException(RuntimeException::class);
         $this->expectExceptionMessageMatches('/^Failed to remove directory/');
@@ -60,6 +73,7 @@ final class DirectoryCoverageTest extends FileSystemTestCase
     {
         $ref = new \ReflectionClass(Directory::class);
         $method = $ref->getMethod('getFilter');
+        $method->setAccessible(true);
 
         $this->expectException(InvalidArgumentException::class);
         $this->expectExceptionMessage('Filter should be an instance of PathMatcherInterface, string given.');

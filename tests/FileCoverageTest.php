@@ -42,6 +42,14 @@ final class FileCoverageTest extends FileSystemTestCase
 
     public function testCopyThrowsWhenCopyFails(): void
     {
+        if (DIRECTORY_SEPARATOR === '\\') {
+            $this->markTestSkipped('POSIX permissions test is not supported on Windows.');
+        }
+
+        if (function_exists('posix_geteuid') && posix_geteuid() === 0) {
+            $this->markTestSkipped('Cannot test permission failures as root.');
+        }
+
         $dir = $this->testFilePath . '/copy-fail';
         mkdir($dir);
         $source = $dir . '/source.txt';
