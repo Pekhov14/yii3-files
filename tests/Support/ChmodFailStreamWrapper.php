@@ -4,6 +4,10 @@ declare(strict_types=1);
 
 namespace Yiisoft\Files\Tests\Support;
 
+use function is_resource;
+
+use const STREAM_META_ACCESS;
+
 final class ChmodFailStreamWrapper
 {
     /** @var resource|null */
@@ -11,11 +15,6 @@ final class ChmodFailStreamWrapper
 
     /** @var resource|null */
     private $handle;
-
-    private static function path(string $path): string
-    {
-        return sys_get_temp_dir() . '/chmodfail_' . md5($path);
-    }
 
     public function stream_open(string $path, string $mode, int $options, ?string &$opened_path): bool
     {
@@ -75,5 +74,10 @@ final class ChmodFailStreamWrapper
         }
 
         return true;
+    }
+
+    private static function path(string $path): string
+    {
+        return sys_get_temp_dir() . '/chmodfail_' . md5($path);
     }
 }

@@ -7,6 +7,13 @@ namespace Yiisoft\Files\Tests;
 use InvalidArgumentException;
 use RuntimeException;
 use Yiisoft\Files\Directory;
+use ReflectionClass;
+
+use function function_exists;
+
+use const DIRECTORY_SEPARATOR;
+use const PHP_OS_FAMILY;
+use const PHP_VERSION_ID;
 
 final class DirectoryCoverageTest extends FileSystemTestCase
 {
@@ -60,9 +67,11 @@ final class DirectoryCoverageTest extends FileSystemTestCase
         mkdir($dir);
         file_put_contents($dir . '/file.txt', 'content');
 
-        $ref = new \ReflectionClass(Directory::class);
+        $ref = new ReflectionClass(Directory::class);
         $method = $ref->getMethod('removeLinkOrEmpty');
-        $method->setAccessible(true);
+        if (PHP_VERSION_ID < 80100) {
+            $method->setAccessible(true);
+        }
 
         $this->expectException(RuntimeException::class);
         $this->expectExceptionMessageMatches('/^Failed to remove directory/');
@@ -71,9 +80,11 @@ final class DirectoryCoverageTest extends FileSystemTestCase
 
     public function testGetFilterThrowsOnInvalidFilter(): void
     {
-        $ref = new \ReflectionClass(Directory::class);
+        $ref = new ReflectionClass(Directory::class);
         $method = $ref->getMethod('getFilter');
-        $method->setAccessible(true);
+        if (PHP_VERSION_ID < 80100) {
+            $method->setAccessible(true);
+        }
 
         $this->expectException(InvalidArgumentException::class);
         $this->expectExceptionMessage('Filter should be an instance of PathMatcherInterface, string given.');

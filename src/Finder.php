@@ -18,6 +18,7 @@ use function get_debug_type;
 use function is_file;
 use function is_string;
 use function readdir;
+use function sprintf;
 
 final class Finder
 {

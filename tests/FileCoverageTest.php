@@ -10,6 +10,10 @@ use Yiisoft\Files\Tests\Support\ChmodFailStreamWrapper;
 use Yiisoft\Files\Tests\Support\FailStreamWrapper;
 use Yiisoft\Files\Tests\Support\SilentFailStreamWrapper;
 
+use function function_exists;
+
+use const DIRECTORY_SEPARATOR;
+
 final class FileCoverageTest extends FileSystemTestCase
 {
     public function testOpenReturnsFalseAfterSuppressedWarning(): void

@@ -4,6 +4,8 @@ declare(strict_types=1);
 
 namespace Yiisoft\Files\Tests\Support;
 
+use const E_USER_WARNING;
+
 final class FailStreamWrapper
 {
     /** @var resource|null */

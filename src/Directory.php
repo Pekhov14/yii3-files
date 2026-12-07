@@ -185,32 +185,6 @@ final class Directory
     }
 
     /**
-     * Removes a link or an empty directory.
-     *
-     * @param string $directory The empty directory or the link to be deleted.
-     *
-     * @throw RuntimeException When unable to remove directory or link.
-     */
-    private static function removeLinkOrEmpty(string $directory): void
-    {
-        if (is_link($directory)) {
-            self::unlink($directory);
-        } else {
-            set_error_handler(static function (int $errorNumber, string $errorString) use ($directory): bool {
-                throw new RuntimeException(
-                    sprintf('Failed to remove directory "%s". ', $directory) . $errorString,
-                    $errorNumber,
-                );
-            });
-            try {
-                rmdir($directory);
-            } finally {
-                restore_error_handler();
-            }
-        }
-    }
-
-    /**
      * Copies a whole directory as another one.
      *
      * The files and subdirectories will also be copied over.
@@ -340,6 +314,32 @@ final class Directory
             unlink($path);
         } finally {
             restore_error_handler();
+        }
+    }
+
+    /**
+     * Removes a link or an empty directory.
+     *
+     * @param string $directory The empty directory or the link to be deleted.
+     *
+     * @throw RuntimeException When unable to remove directory or link.
+     */
+    private static function removeLinkOrEmpty(string $directory): void
+    {
+        if (is_link($directory)) {
+            self::unlink($directory);
+        } else {
+            set_error_handler(static function (int $errorNumber, string $errorString) use ($directory): bool {
+                throw new RuntimeException(
+                    sprintf('Failed to remove directory "%s". ', $directory) . $errorString,
+                    $errorNumber,
+                );
+            });
+            try {
+                rmdir($directory);
+            } finally {
+                restore_error_handler();
+            }
         }
     }
 
