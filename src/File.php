@@ -36,11 +36,12 @@ final class File
      */
     public static function open(string $filename, string $mode, bool $useIncludePath = false, $context = null)
     {
-        set_error_handler(static function (int $errorNumber, string $errorString) use ($filename): bool {
-            throw new RuntimeException(
-                sprintf('Failed to open a file "%s". ', $filename) . $errorString,
-                $errorNumber,
-            );
+        $error = null;
+        $errorCode = 0;
+        set_error_handler(static function (int $errorNumber, string $errorString) use (&$error, &$errorCode): bool {
+            $error = $errorString;
+            $errorCode = $errorNumber;
+            return true;
         });
         try {
             $filePointer = fopen($filename, $mode, $useIncludePath, $context);
@@ -49,7 +50,10 @@ final class File
         }
 
         if ($filePointer === false) {
-            throw new RuntimeException(sprintf('Failed to open a file "%s". ', $filename));
+            throw new RuntimeException(
+                sprintf('Failed to open a file "%s". ', $filename) . ($error ?? ''),
+                $errorCode,
+            );
         }
 
         return $filePointer;

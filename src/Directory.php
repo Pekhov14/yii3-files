@@ -52,20 +52,25 @@ final class Directory
             throw new InvalidArgumentException("\"$directory\" is not a directory.");
         }
 
-        set_error_handler(static function (int $errorNumber, string $errorString) use ($directory): bool {
-            throw new RuntimeException(
-                sprintf('Unable to open directory "%s". ', $directory) . $errorString,
-                $errorNumber,
-            );
+        $error = null;
+        $errorCode = 0;
+        set_error_handler(static function (int $errorNumber, string $errorString) use (&$error, &$errorCode): bool {
+            $error = $errorString;
+            $errorCode = $errorNumber;
+            return true;
         });
 
         try {
             $handle = opendir($directory);
-            if ($handle === false) {
-                throw new RuntimeException(sprintf('Unable to open directory "%s". ', $directory));
-            }
         } finally {
             restore_error_handler();
+        }
+
+        if ($handle === false) {
+            throw new RuntimeException(
+                sprintf('Unable to open directory "%s". ', $directory) . ($error ?? ''),
+                $errorCode,
+            );
         }
 
         return $handle;
