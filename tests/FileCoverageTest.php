@@ -81,6 +81,7 @@ final class FileCoverageTest extends FileSystemTestCase
         file_put_contents($source, 'content');
 
         $protocol = 'chmodfail' . getmypid();
+        ChmodFailStreamWrapper::reset();
         stream_wrapper_register($protocol, ChmodFailStreamWrapper::class);
 
         try {
