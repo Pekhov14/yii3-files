@@ -7,6 +7,7 @@ namespace Yiisoft\Files\Tests\Support;
 use function is_resource;
 
 use const STREAM_META_ACCESS;
+use const DEBUG_BACKTRACE_IGNORE_ARGS;
 
 final class ChmodFailStreamWrapper
 {
@@ -70,7 +71,11 @@ final class ChmodFailStreamWrapper
     public function stream_metadata(string $path, int $option, mixed $value): bool
     {
         if ($option === STREAM_META_ACCESS) {
-            return false;
+            foreach (debug_backtrace(DEBUG_BACKTRACE_IGNORE_ARGS, 5) as $frame) {
+                if (($frame['function'] ?? '') === 'chmod') {
+                    return false;
+                }
+            }
         }
 
         return true;
